@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from uuid import UUID, uuid4
 from pydantic import BaseModel
@@ -15,7 +15,29 @@ class BookingCreate(BaseModel):
 
 @router.get("")
 def list_bookings(db: Session = Depends(get_db)):
-    return db.query(Booking).all()
+    bookings = db.query(Booking).all()
+    result = []
+    for b in bookings:
+        result.append({
+            "id": str(b.id),
+            "property_id": str(b.property_id),
+            "check_in_date": b.check_in_date.isoformat(),
+            "check_out_date": b.check_out_date.isoformat(),
+            "nights": b.nights,
+            "status": b.status,
+            "alloggiati_web_status": b.alloggiati_web_status,
+            "guests": [
+                {
+                    "id": str(g.id),
+                    "first_name": g.first_name,
+                    "last_name": g.last_name,
+                    "role": g.role,
+                    "identity_verification_status": g.identity_verification_status,
+                }
+                for g in b.guests
+            ],
+        })
+    return result
 
 @router.post("")
 def create_booking(p: BookingCreate, db: Session = Depends(get_db)):
