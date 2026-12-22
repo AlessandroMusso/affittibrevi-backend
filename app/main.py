@@ -11,8 +11,7 @@ from app.models.property import Property as PropertyModel
 app = FastAPI(title="Affitti Brevi API", version="0.1.0")
 
 # CORS: legge il dominio del frontend dalla variabile d'ambiente
-frontend_url = os.getenv("FRONTEND_URL", "")
-origins = [frontend_url] if frontend_url else []
+origins = ["https://affittibrevi-frontend.vercel.app"]
 
 app.add_middleware(
     CORSMiddleware,
