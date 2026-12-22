@@ -1,6 +1,7 @@
 import os
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from uuid import uuid4
 from app.api import precheckin, bookings, alloggiati, dashboard, identity
@@ -10,7 +11,7 @@ from app.models.property import Property as PropertyModel
 
 app = FastAPI(title="Affitti Brevi API", version="0.1.0")
 
-# CORS: legge il dominio del frontend dalla variabile d'ambiente
+# Forza l'origine CORS nel codice (non dipende dalla variabile d'ambiente)
 origins = ["https://affittibrevi-frontend.vercel.app"]
 
 app.add_middleware(
@@ -20,6 +21,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def add_cors_on_errors(request: Request, call_next):
+    try:
+        response = await call_next(request)
+    except Exception:
+        response = JSONResponse({"error": "errore interno"}, status_code=500)
+    origin = request.headers.get("origin")
+    if origin and origin in origins:
+        response.headers["Access-Control-Allow-Origin"] = origin
+    return response
 
 app.include_router(bookings.router)
 app.include_router(precheckin.router)
