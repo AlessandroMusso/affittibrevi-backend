@@ -65,7 +65,24 @@ def create_property(p: PropertyCreate):
     db.close()
     return {"id": str(prop.id), "name": prop.name}
 
-Base.metadata.create_all(bind=engine)
+@app.get("/api/properties")
+def list_properties():
+    db = SessionLocal()
+    props = db.query(PropertyModel).all()
+    db.close()
+    return [
+        {
+            "id": str(p.id),
+            "name": p.name,
+            "address": p.address,
+            "city": p.city,
+            "region": p.region,
+            "cin": p.cin,
+            "max_guests": p.max_guests,
+        }
+        for p in props
+    ]
+    Base.metadata.create_all(bind=engine)
 
 @app.get("/health")
 def health():
