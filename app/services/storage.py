@@ -14,10 +14,10 @@ s3 = boto3.client(
     aws_access_key_id=access_key,
     aws_secret_access_key=secret_key,
     region_name=region,
-    config=Config(
-        signature_version="s3v4",
-        s3={"addressing_style": "path"},
-    ),
+   config=Config(
+    signature_version="s3v4",
+    s3={"addressing_style": "virtual"},
+),
 )
 
 
