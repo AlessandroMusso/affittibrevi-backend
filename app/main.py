@@ -8,10 +8,14 @@ from app.api import precheckin, bookings, alloggiati, dashboard, identity
 from app.database import Base, engine, SessionLocal
 from app.models import Property, Booking, Guest, DocumentPhoto, IdentityVerification, Receipt, AuditLog
 from app.models.property import Property as PropertyModel
+from app.services.pdf_generator import generate_contract, generate_receipt
+from app.services.storage import upload_bytes
+from app.models.guest import Guest as GuestModel
+from app.models.booking import Booking as BookingModel
 
 app = FastAPI(title="Affitti Brevi API", version="0.1.0")
 
-# Forza l'origine CORS nel codice (non dipende dalla variabile d'ambiente)
+# Forza l'origine CORS nel codice
 origins = ["https://affittibrevi-frontend.vercel.app"]
 
 app.add_middleware(
@@ -38,6 +42,9 @@ app.include_router(precheckin.router)
 app.include_router(alloggiati.router)
 app.include_router(dashboard.router)
 app.include_router(identity.router)
+
+# Crea le tabelle all'avvio (a livello di modulo, non dentro un endpoint)
+Base.metadata.create_all(bind=engine)
 
 class PropertyCreate(BaseModel):
     name: str
@@ -82,9 +89,6 @@ def list_properties():
         }
         for p in props
     ]
-from app.services.pdf_generator import generate_contract, generate_receipt
-from app.models.guest import Guest as GuestModel
-from app.models.booking import Booking as BookingModel
 
 @app.post("/api/bookings/{booking_id}/contract")
 def create_contract(booking_id: str):
@@ -97,12 +101,30 @@ def create_contract(booking_id: str):
         if not guest:
             return {"error": "Nessun ospite"}
         pdf_bytes = generate_contract(booking, guest, booking.property)
-        return {"ok": True, "size": len(pdf_bytes)}
+        url = upload_bytes(pdf_bytes, f"contracts/{booking_id}.pdf", "application/pdf")
+        return {"ok": True, "url": url, "size": len(pdf_bytes)}
     except Exception as e:
         return {"error": str(e)}
     finally:
-        db.close() 
-    Base.metadata.create_all(bind=engine)
+        db.close()
+
+@app.post("/api/bookings/{booking_id}/receipt")
+def create_receipt(booking_id: str):
+    db = SessionLocal()
+    try:
+        booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
+        if not booking:
+            return {"error": "Prenotazione non trovata"}
+        guest = booking.guests[0] if booking.guests else None
+        if not guest:
+            return {"error": "Nessun ospite"}
+        pdf_bytes = generate_receipt(booking, guest, booking.property)
+        url = upload_bytes(pdf_bytes, f"receipts/{booking_id}.pdf", "application/pdf")
+        return {"ok": True, "url": url, "size": len(pdf_bytes)}
+    except Exception as e:
+        return {"error": str(e)}
+    finally:
+        db.close()
 
 @app.get("/health")
 def health():
