@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: Helvetica, sans-serif; font-size: 11pt; }
+  h1 { text-align: center; font-size: 16pt; }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  td, th { border: 1px solid #ccc; padding: 8px; }
+  .total { font-weight: bold; font-size: 13pt; }
+</style>
+</head>
+<body>
+<h1>RICEVUTA DI SOGGIORNO</h1>
+<p><span class="label">Struttura:</span> {{ property_name }}<br>
+<span class="label">Indirizzo:</span> {{ property_address }}</p>
+
+<p><span class="label">Ospite:</span> {{ guest_full_name }}<br>
+<span class="label">Documento:</span> {{ guest_document_type }} {{ guest_document_number }}</p>
+
+<table>
+  <tr><th>Descrizione</th><th>Importo</th></tr>
+  <tr><td>Pernottamento ({{ nights }} notti)</td><td>€ {{ total_amount }}</td></tr>
+  <tr><td>Imposta di soggiorno</td><td>€ {{ tourist_tax_amount }}</td></tr>
+  <tr class="total"><td>Totale</td><td>€ {{ total_amount }}</td></tr>
+</table>
+
+<p>Ricevuta emessa ai sensi dell'art. 4 D.L. 50/2017 (locazione breve).</p>
+</body>
+</html>
