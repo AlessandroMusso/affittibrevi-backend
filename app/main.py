@@ -82,6 +82,26 @@ def list_properties():
         }
         for p in props
     ]
+from app.services.pdf_generator import generate_contract, generate_receipt
+from app.models.guest import Guest as GuestModel
+from app.models.booking import Booking as BookingModel
+
+@app.post("/api/bookings/{booking_id}/contract")
+def create_contract(booking_id: str):
+    db = SessionLocal()
+    try:
+        booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
+        if not booking:
+            return {"error": "Prenotazione non trovata"}
+        guest = booking.guests[0] if booking.guests else None
+        if not guest:
+            return {"error": "Nessun ospite"}
+        pdf_bytes = generate_contract(booking, guest, booking.property)
+        return {"ok": True, "size": len(pdf_bytes)}
+    except Exception as e:
+        return {"error": str(e)}
+    finally:
+        db.close() 
     Base.metadata.create_all(bind=engine)
 
 @app.get("/health")
