@@ -126,6 +126,28 @@ def create_receipt(booking_id: str):
     finally:
         db.close()
 
+from fastapi.responses import StreamingResponse
+from app.services.storage import download_bytes
+
+@app.get("/api/bookings/{booking_id}/contract-download")
+def download_contract(booking_id: str):
+    db = SessionLocal()
+    try:
+        booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
+        if not booking:
+            return {"error": "Prenotazione non trovata"}
+        from app.services import storage
+        path = f"s3://{storage.bucket}/contracts/{booking_id}.pdf"
+        pdf = download_bytes(path)
+        return StreamingResponse(
+            iter([pdf]),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=contratto_{booking_id}.pdf"},
+        )
+    except Exception as e:
+        return {"error": str(e)}
+    finally:
+        db.close()
 @app.get("/health")
 def health():
     return {"status": "ok"}
