@@ -148,6 +148,25 @@ def download_contract(booking_id: str):
         return {"error": str(e)}
     finally:
         db.close()
+@app.get("/api/bookings/{booking_id}/receipt-download")
+def download_receipt(booking_id: str):
+    db = SessionLocal()
+    try:
+        booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
+        if not booking:
+            return {"error": "Prenotazione non trovata"}
+        from app.services import storage
+        path = f"s3://{storage.bucket}/receipts/{booking_id}.pdf"
+        pdf = download_bytes(path)
+        return StreamingResponse(
+            iter([pdf]),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=ricevuta_{booking_id}.pdf"},
+        )
+    except Exception as e:
+        return {"error": str(e)}
+    finally:
+        db.close()
 @app.get("/health")
 def health():
     return {"status": "ok"}
