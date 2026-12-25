@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; }
+  h1 { text-align: center; font-size: 16pt; margin-bottom: 20px; }
+  .section { margin-bottom: 15px; }
+  .label { font-weight: bold; }
+  .signature { margin-top: 40px; display: flex; justify-content: space-between; }
+  .signature div { width: 45%; border-top: 1px solid #000; padding-top: 5px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>CONTRATTO DI LOCAZIONE BREVE</h1>
+
+<div class="section">
+  <p><span class="label">Locatore:</span> {{ property_owner_name }}</p>
+</div>
+
+<div class="section">
+  <p><span class="label">Conduttore:</span> {{ guest_full_name }}<br>
+  <span class="label">Documento:</span> {{ guest_document_type }} {{ guest_document_number }}</p>
+</div>
+
+<div class="section">
+  <p><span class="label">Immobile:</span> {{ property_address }}<br>
+  <span class="label">CIN:</span> {{ property_cin }}</p>
+</div>
+
+<div class="section">
+  <p><span class="label">Durata:</span> dal {{ check_in_date }} al {{ check_out_date }} ({{ nights }} notti)</p>
+  <p><span class="label">Corrispettivo:</span> € {{ total_amount }}</p>
+</div>
+
+<div class="section">
+  <p><span class="label">Obblighi di legge:</span> Il locatore si impegna a trasmettere i dati dell'ospite alla Questura competente tramite il portale Alloggiati Web entro 24 ore dall'arrivo, ai sensi dell'art. 109 TULPS.</p>
+</div>
+
+<div class="signature">
+  <div>Il Locatore</div>
+  <div>Il Conduttore</div>
+</div>
+</body>
+</html>
