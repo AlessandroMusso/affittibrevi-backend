@@ -70,3 +70,17 @@ def download_alloggiati(booking_id: str):
         )
     except Exception as e:
         return {"error": str(e)}
+
+from pydantic import BaseModel
+
+class MarkSubmitted(BaseModel):
+    protocol_number: str | None = None
+
+@router.post("/{booking_id}/mark-submitted")
+def mark_submitted(booking_id: str, payload: MarkSubmitted, db: Session = Depends(get_db)):
+    booking = db.query(Booking).filter(Booking.id == booking_id).first()
+    if not booking:
+        return {"error": "Prenotazione non trovata"}
+    booking.alloggiati_web_status = "submitted"
+    db.commit()
+    return {"status": "submitted"}
