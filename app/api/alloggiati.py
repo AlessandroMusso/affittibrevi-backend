@@ -50,3 +50,22 @@ def export_alloggiati(booking_id: str, db: Session = Depends(get_db)):
         }
     except Exception as e:
         return {"error": str(e)}
+
+        
+        from fastapi.responses import StreamingResponse
+from app.services.storage import download_bytes
+
+
+@router.get("/{booking_id}/alloggiati-download")
+def download_alloggiati(booking_id: str):
+    try:
+        from app.services import storage
+        path = f"s3://{storage.bucket}/exports/{booking_id}-alloggiati.txt"
+        content = download_bytes(path)
+        return StreamingResponse(
+            iter([content]),
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f"attachment; filename=alloggiati_{booking_id}.txt"},
+        )
+    except Exception as e:
+        return {"error": str(e)}
