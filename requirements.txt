@@ -14,3 +14,4 @@ pyjwt
 pytest
 apscheduler
 cryptography
+supabase
