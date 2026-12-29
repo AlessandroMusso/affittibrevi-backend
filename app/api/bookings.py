@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from datetime import date
 from app.database import get_db
 from app.models.booking import Booking, BookingStatus
+from app.services.auth import require_role
 
 router = APIRouter(prefix="/api/bookings", tags=["bookings"])
 
@@ -14,7 +15,7 @@ class BookingCreate(BaseModel):
     check_out_date: date
 
 @router.get("")
-def list_bookings(db: Session = Depends(get_db)):
+def list_bookings(db: Session = Depends(get_db), user: dict = Depends(require_role("host", "operator"))):
     bookings = db.query(Booking).all()
     result = []
     for b in bookings:
@@ -40,7 +41,7 @@ def list_bookings(db: Session = Depends(get_db)):
     return result
 
 @router.post("")
-def create_booking(p: BookingCreate, db: Session = Depends(get_db)):
+def create_booking(p: BookingCreate, db: Session = Depends(get_db), user: dict = Depends(require_role("host", "operator"))):
     nights = (p.check_out_date - p.check_in_date).days
     b = Booking(id=uuid4(), property_id=UUID(p.property_id), check_in_date=p.check_in_date, check_out_date=p.check_out_date, nights=nights, status=BookingStatus.DRAFT.value)
     db.add(b); db.commit()
