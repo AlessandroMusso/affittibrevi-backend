@@ -13,3 +13,4 @@ httpx
 pyjwt
 pytest
 apscheduler
+cryptography
