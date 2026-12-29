@@ -15,18 +15,7 @@ from app.services.pdf_generator import generate_contract, generate_receipt
 from app.services.storage import upload_bytes, download_bytes
 from app.services.alloggiati_exporter import generate_file
 
-origins = ["https://affittibrevi-frontend.vercel.app"]
-
 app = FastAPI(title="Affitti Brevi API", version="0.1.0")
-
-# CORS come middleware più esterno (così copre anche le risposte di errore)
-app = CORSMiddleware(
-    app=app,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 app.include_router(bookings.router)
 app.include_router(precheckin.router)
@@ -167,3 +156,14 @@ def download_receipt(booking_id: str):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+# IMPORTANTE: CORSMiddleware deve essere l'ULTIMO middleware aggiunto
+# per essere il più esterno e intercettare anche le preflight
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://affittibrevi-frontend.vercel.app"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
