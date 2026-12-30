@@ -169,6 +169,7 @@ def health():
     return {"status": "ok"}
 
 
+# Avvia lo scheduler dei promemoria
 scheduler = BackgroundScheduler()
 scheduler.add_job(check_and_send_reminders, "interval", hours=1, id="reminders")
 scheduler.start()
