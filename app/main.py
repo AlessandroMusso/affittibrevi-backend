@@ -171,7 +171,7 @@ def health():
 
 # Avvia lo scheduler dei promemoria
 scheduler = BackgroundScheduler()
-scheduler.add_job(check_and_send_reminders, "interval", hours=1, id="reminders")
+scheduler.add_job(check_and_send_reminders, "interval", minutes=1, id="reminders")
 scheduler.start()
 
 
