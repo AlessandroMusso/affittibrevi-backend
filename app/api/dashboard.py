@@ -4,13 +4,16 @@ from sqlalchemy import func
 from datetime import date, timedelta
 from app.database import get_db
 from app.models.booking import Booking
+from app.services.auth import require_role
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
 
 @router.get("/alloggiati-status")
-def get_alloggiati_status(db: Session = Depends(get_db)):
-    # Riepilogo su tutte le prenotazioni
+def get_alloggiati_status(
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     counts = dict(
         db.query(Booking.alloggiati_web_status, func.count(Booking.id))
         .group_by(Booking.alloggiati_web_status)
@@ -22,7 +25,6 @@ def get_alloggiati_status(db: Session = Depends(get_db)):
         "failed": counts.get("failed", 0),
     }
 
-    # Elenco prenotazioni (ordinate per data di arrivo)
     bookings = db.query(Booking).order_by(Booking.check_in_date.asc()).all()
     today = date.today()
 
