@@ -1,12 +1,13 @@
 import os
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 from uuid import uuid4
 from datetime import date, timedelta
+from sqlalchemy.orm import Session
 from app.api import precheckin, bookings, alloggiati, dashboard, identity
-from app.database import Base, engine, SessionLocal
+from app.database import Base, engine, SessionLocal, get_db
 from app.models import Property, Booking, Guest, DocumentPhoto, IdentityVerification, Receipt, AuditLog
 from app.models.property import Property as PropertyModel
 from app.models.booking import Booking as BookingModel
@@ -14,6 +15,7 @@ from app.models.guest import Guest as GuestModel
 from app.services.pdf_generator import generate_contract, generate_receipt
 from app.services.storage import upload_bytes, download_bytes
 from app.services.alloggiati_exporter import generate_file
+from app.services.auth import require_role
 
 app = FastAPI(title="Affitti Brevi API", version="0.1.0")
 
@@ -36,8 +38,11 @@ class PropertyCreate(BaseModel):
 
 
 @app.post("/api/properties")
-def create_property(p: PropertyCreate):
-    db = SessionLocal()
+def create_property(
+    p: PropertyCreate,
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     prop = PropertyModel(
         id=uuid4(),
         name=p.name,
@@ -50,15 +55,15 @@ def create_property(p: PropertyCreate):
     db.add(prop)
     db.commit()
     db.refresh(prop)
-    db.close()
     return {"id": str(prop.id), "name": prop.name}
 
 
 @app.get("/api/properties")
-def list_properties():
-    db = SessionLocal()
+def list_properties(
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     props = db.query(PropertyModel).all()
-    db.close()
     return [
         {
             "id": str(p.id),
@@ -74,8 +79,11 @@ def list_properties():
 
 
 @app.post("/api/bookings/{booking_id}/contract")
-def create_contract(booking_id: str):
-    db = SessionLocal()
+def create_contract(
+    booking_id: str,
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     try:
         booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
         if not booking:
@@ -88,13 +96,14 @@ def create_contract(booking_id: str):
         return {"ok": True, "url": url, "size": len(pdf_bytes)}
     except Exception as e:
         return {"error": str(e)}
-    finally:
-        db.close()
 
 
 @app.get("/api/bookings/{booking_id}/contract-download")
-def download_contract(booking_id: str):
-    db = SessionLocal()
+def download_contract(
+    booking_id: str,
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     try:
         booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
         if not booking:
@@ -109,13 +118,14 @@ def download_contract(booking_id: str):
         )
     except Exception as e:
         return {"error": str(e)}
-    finally:
-        db.close()
 
 
 @app.post("/api/bookings/{booking_id}/receipt")
-def create_receipt(booking_id: str):
-    db = SessionLocal()
+def create_receipt(
+    booking_id: str,
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     try:
         booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
         if not booking:
@@ -128,13 +138,14 @@ def create_receipt(booking_id: str):
         return {"ok": True, "url": url, "size": len(pdf_bytes)}
     except Exception as e:
         return {"error": str(e)}
-    finally:
-        db.close()
 
 
 @app.get("/api/bookings/{booking_id}/receipt-download")
-def download_receipt(booking_id: str):
-    db = SessionLocal()
+def download_receipt(
+    booking_id: str,
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     try:
         booking = db.query(BookingModel).filter(BookingModel.id == booking_id).first()
         if not booking:
@@ -149,8 +160,6 @@ def download_receipt(booking_id: str):
         )
     except Exception as e:
         return {"error": str(e)}
-    finally:
-        db.close()
 
 
 @app.get("/health")
@@ -158,8 +167,6 @@ def health():
     return {"status": "ok"}
 
 
-# IMPORTANTE: CORSMiddleware deve essere l'ULTIMO middleware aggiunto
-# per essere il più esterno e intercettare anche le preflight
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://affittibrevi-frontend.vercel.app"],
