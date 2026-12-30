@@ -12,6 +12,7 @@ REMINDER_LEVELS = [
 
 
 def check_and_send_reminders():
+    print("REMINDER JOB RUNNING")
     db: Session = SessionLocal()
     now = datetime.now(timezone.utc)
 
