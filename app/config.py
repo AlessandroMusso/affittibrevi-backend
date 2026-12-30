@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     SUPABASE_URL: str = ""
     SUPABASE_JWT_SECRET: str = ""
+    SUPABASE_ANON_KEY: str = ""
     SUPABASE_JWT_AUDIENCE: str = "authenticated"
     BACKEND_CORS_ORIGINS: str = '["http://localhost:3000"]'
     FRONTEND_URL: str = "http://localhost:3000"
