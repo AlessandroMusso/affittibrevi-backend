@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = "noreply@example.com"
+    SENDGRID_API_KEY: str = ""
     ENV: str = "dev"
     SECRET_KEY: str = "change-me"
 
