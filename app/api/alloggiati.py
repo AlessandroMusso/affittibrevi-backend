@@ -1,17 +1,23 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from datetime import date, timedelta
+from pydantic import BaseModel
 from app.database import get_db
 from app.models.booking import Booking
 from app.services.alloggiati_exporter import generate_file
-from app.services.storage import upload_bytes
+from app.services.storage import upload_bytes, download_bytes
+from app.services.auth import require_role
 
 router = APIRouter(prefix="/api/bookings", tags=["alloggiati"])
 
 
 @router.get("/{booking_id}/alloggiati-export")
-def export_alloggiati(booking_id: str, db: Session = Depends(get_db)):
+def export_alloggiati(
+    booking_id: str,
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     booking = db.query(Booking).filter(Booking.id == booking_id).first()
     if not booking:
         return {"error": "Prenotazione non trovata"}
@@ -52,13 +58,12 @@ def export_alloggiati(booking_id: str, db: Session = Depends(get_db)):
     except Exception as e:
         return {"error": str(e)}
 
-        
-        from fastapi.responses import StreamingResponse
-from app.services.storage import download_bytes
-
 
 @router.get("/{booking_id}/alloggiati-download")
-def download_alloggiati(booking_id: str):
+def download_alloggiati(
+    booking_id: str,
+    user: dict = Depends(require_role("host", "operator")),
+):
     try:
         from app.services import storage
         path = f"s3://{storage.bucket}/exports/{booking_id}-alloggiati.txt"
@@ -71,13 +76,18 @@ def download_alloggiati(booking_id: str):
     except Exception as e:
         return {"error": str(e)}
 
-from pydantic import BaseModel
 
 class MarkSubmitted(BaseModel):
     protocol_number: str | None = None
 
+
 @router.post("/{booking_id}/mark-submitted")
-def mark_submitted(booking_id: str, payload: MarkSubmitted, db: Session = Depends(get_db)):
+def mark_submitted(
+    booking_id: str,
+    payload: MarkSubmitted,
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_role("host", "operator")),
+):
     booking = db.query(Booking).filter(Booking.id == booking_id).first()
     if not booking:
         return {"error": "Prenotazione non trovata"}
