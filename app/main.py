@@ -16,6 +16,8 @@ from app.services.pdf_generator import generate_contract, generate_receipt
 from app.services.storage import upload_bytes, download_bytes
 from app.services.alloggiati_exporter import generate_file
 from app.services.auth import require_role
+from apscheduler.schedulers.background import BackgroundScheduler
+from app.jobs.reminders import check_and_send_reminders
 
 app = FastAPI(title="Affitti Brevi API", version="0.1.0")
 
@@ -165,6 +167,11 @@ def download_receipt(
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+scheduler = BackgroundScheduler()
+scheduler.add_job(check_and_send_reminders, "interval", hours=1, id="reminders")
+scheduler.start()
 
 
 app.add_middleware(
