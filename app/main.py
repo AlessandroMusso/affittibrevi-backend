@@ -7,7 +7,7 @@ from uuid import uuid4
 from datetime import date, timedelta
 from sqlalchemy.orm import Session
 from apscheduler.schedulers.background import BackgroundScheduler
-from app.api import precheckin, bookings, alloggiati, dashboard, identity, audit
+from app.api import precheckin, bookings, alloggiati, dashboard, identity, audit, compliance
 from app.database import Base, engine, SessionLocal, get_db
 from app.models import Property, Booking, Guest, DocumentPhoto, IdentityVerification, Receipt, AuditLog
 from app.models.property import Property as PropertyModel
@@ -28,6 +28,7 @@ app.include_router(alloggiati.router)
 app.include_router(dashboard.router)
 app.include_router(identity.router)
 app.include_router(audit.router)
+app.include_router(compliance.router)
 
 Base.metadata.create_all(bind=engine)
 
