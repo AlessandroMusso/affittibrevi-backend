@@ -1,10 +1,10 @@
 import os
+from datetime import date, timedelta
 from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 from uuid import uuid4
-from datetime import date, timedelta
 from sqlalchemy.orm import Session
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.api import precheckin, bookings, alloggiati, dashboard, identity, audit, compliance
@@ -40,6 +40,14 @@ class PropertyCreate(BaseModel):
     region: str | None = None
     cin: str | None = None
     max_guests: int | None = None
+    owner_name: str | None = None
+    owner_cf: str | None = None
+    owner_birth_place: str | None = None
+    owner_birth_date: str | None = None
+    owner_residence: str | None = None
+    cadastral_foglio: str | None = None
+    cadastral_particella: str | None = None
+    cadastral_subalterno: str | None = None
 
 
 @app.post("/api/properties")
@@ -48,6 +56,8 @@ def create_property(
     db: Session = Depends(get_db),
     user: dict = Depends(require_role("host", "operator")),
 ):
+    owner_birth_date = date.fromisoformat(p.owner_birth_date) if p.owner_birth_date else None
+
     prop = PropertyModel(
         id=uuid4(),
         name=p.name,
@@ -56,6 +66,14 @@ def create_property(
         region=p.region,
         cin=p.cin,
         max_guests=p.max_guests,
+        owner_name=p.owner_name,
+        owner_cf=p.owner_cf,
+        owner_birth_place=p.owner_birth_place,
+        owner_birth_date=owner_birth_date,
+        owner_residence=p.owner_residence,
+        cadastral_foglio=p.cadastral_foglio,
+        cadastral_particella=p.cadastral_particella,
+        cadastral_subalterno=p.cadastral_subalterno,
     )
     db.add(prop)
     db.commit()
@@ -78,6 +96,14 @@ def list_properties(
             "region": p.region,
             "cin": p.cin,
             "max_guests": p.max_guests,
+            "owner_name": p.owner_name,
+            "owner_cf": p.owner_cf,
+            "owner_birth_place": p.owner_birth_place,
+            "owner_birth_date": p.owner_birth_date.isoformat() if p.owner_birth_date else None,
+            "owner_residence": p.owner_residence,
+            "cadastral_foglio": p.cadastral_foglio,
+            "cadastral_particella": p.cadastral_particella,
+            "cadastral_subalterno": p.cadastral_subalterno,
         }
         for p in props
     ]
