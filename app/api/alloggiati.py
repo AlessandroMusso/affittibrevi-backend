@@ -8,6 +8,7 @@ from app.models.booking import Booking
 from app.services.alloggiati_exporter import generate_file
 from app.services.storage import upload_bytes, download_bytes
 from app.services.auth import require_role
+from app.services.audit import record_audit
 
 router = APIRouter(prefix="/api/bookings", tags=["alloggiati"])
 
@@ -47,6 +48,17 @@ def export_alloggiati(
         )
 
         booking.alloggiati_web_status = "exported"
+
+        record_audit(
+            db,
+            user_id=user.get("sub"),
+            role=user.get("app_metadata", {}).get("role"),
+            action="alloggiati_exported",
+            booking_id=booking.id,
+            result="ok",
+            details={"row_count": len(guests), "file_url": url},
+        )
+
         db.commit()
 
         return {
@@ -91,6 +103,18 @@ def mark_submitted(
     booking = db.query(Booking).filter(Booking.id == booking_id).first()
     if not booking:
         return {"error": "Prenotazione non trovata"}
+
     booking.alloggiati_web_status = "submitted"
+
+    record_audit(
+        db,
+        user_id=user.get("sub"),
+        role=user.get("app_metadata", {}).get("role"),
+        action="alloggiati_marked_submitted",
+        booking_id=booking.id,
+        result="ok",
+        details={"protocol_number": payload.protocol_number},
+    )
+
     db.commit()
     return {"status": "submitted"}
