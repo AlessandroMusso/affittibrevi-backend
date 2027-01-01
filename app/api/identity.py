@@ -7,6 +7,7 @@ from app.models.identity_verification import IdentityVerification
 from app.models.booking import Booking, BookingStatus
 from app.models.guest import Guest
 from app.services.auth import require_role
+from app.services.audit import record_audit
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/bookings", tags=["identity"])
@@ -45,12 +46,25 @@ def host_confirm(
 
     guest.identity_verification_status = "verified"
 
-    # Se tutti gli ospiti sono verificati, la prenotazione passa a IDENTITY_VERIFIED
     all_verified = all(
         g.identity_verification_status == "verified" for g in booking.guests
     )
     if all_verified:
         booking.status = BookingStatus.IDENTITY_VERIFIED.value
+
+    record_audit(
+        db,
+        user_id=user.get("sub"),
+        role=user.get("app_metadata", {}).get("role"),
+        action="identity_confirmed",
+        booking_id=booking_id,
+        result="ok",
+        details={
+            "guest_id": str(payload.guest_id),
+            "method": payload.method,
+            "verified_by": payload.verified_by,
+        },
+    )
 
     db.commit()
 
