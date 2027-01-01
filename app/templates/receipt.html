@@ -4,28 +4,30 @@
 <meta charset="utf-8">
 <style>
   @page { size: A4; margin: 2cm; }
-  body { font-family: Helvetica, sans-serif; font-size: 11pt; }
-  h1 { text-align: center; font-size: 16pt; }
-  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-  td, th { border: 1px solid #ccc; padding: 8px; }
-  .total { font-weight: bold; font-size: 13pt; }
+  body { font-family: Helvetica, sans-serif; font-size: 10pt; line-height: 1.5; }
+  h1 { text-align: center; font-size: 15pt; }
+  .section { margin-bottom: 12px; }
+  .label { font-weight: bold; }
+  .firma { margin-top: 40px; }
+  .firma div { width: 60%; border-top: 1px solid #000; padding-top: 5px; }
+  .small { font-size: 9pt; color: #555; }
 </style>
 </head>
 <body>
-<h1>RICEVUTA DI SOGGIORNO</h1>
-<p><span class="label">Struttura:</span> {{ property_name }}<br>
-<span class="label">Indirizzo:</span> {{ property_address }}</p>
+<h1>RICEVUTA DI PAGAMENTO</h1>
+<p style="text-align:right;">Ricevuta n. {{ receipt_number }} — Data: {{ receipt_date }}</p>
 
-<p><span class="label">Ospite:</span> {{ guest_full_name }}<br>
-<span class="label">Documento:</span> {{ guest_document_type }} {{ guest_document_number }}</p>
+<p>Il/La sottoscritto/a <strong>{{ property_owner_name }}</strong>, Codice Fiscale <strong>{{ property_owner_cf }}</strong>, residente in <strong>{{ property_owner_residence }}</strong>,</p>
+<p><strong>DICHIARA DI AVER RICEVUTO</strong></p>
+<p>dal/dalla Sig./Sig.ra <strong>{{ guest_full_name }}</strong>, documento <strong>{{ guest_document_type }} {{ guest_document_number }}</strong>, la somma di <strong>€ {{ total_amount }}</strong> a mezzo <strong>{{ payment_method }}</strong> quale corrispettivo per la locazione breve ad uso turistico dell'immobile sito in <strong>{{ property_address }}</strong> (CIN: <strong>{{ property_cin }}</strong>) per il periodo dal <strong>{{ check_in_date }}</strong> al <strong>{{ check_out_date }}</strong>, come da contratto sottoscritto.</p>
 
-<table>
-  <tr><th>Descrizione</th><th>Importo</th></tr>
-  <tr><td>Pernottamento ({{ nights }} notti)</td><td>€ {{ total_amount }}</td></tr>
-  <tr><td>Imposta di soggiorno</td><td>€ {{ tourist_tax_amount }}</td></tr>
-  <tr class="total"><td>Totale</td><td>€ {{ total_amount }}</td></tr>
-</table>
+<p>Si attesta inoltre la riscossione di <strong>€ {{ tourist_tax_amount }}</strong> a titolo di imposta di soggiorno per conto del Comune di <strong>{{ property_city }}</strong>.</p>
 
-<p>Ricevuta emessa ai sensi dell'art. 4 D.L. 50/2017 (locazione breve).</p>
+<p class="small">• Operazione fuori campo IVA ai sensi dell'art. 10 del DPR 633/1972 (locazione da soggetto privato non imprenditore).<br>
+• Esente da imposta di bollo (quietanza relativa a contratto di locazione in regime di cedolare secca ai sensi dell'art. 3, comma 2, D.Lgs. 23/2011).</p>
+
+<div class="firma">
+  <div>Firma del Locatore</div>
+</div>
 </body>
 </html>
