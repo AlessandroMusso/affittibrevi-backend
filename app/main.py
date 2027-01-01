@@ -6,7 +6,8 @@ from pydantic import BaseModel
 from uuid import uuid4
 from datetime import date, timedelta
 from sqlalchemy.orm import Session
-from app.api import precheckin, bookings, alloggiati, dashboard, identity
+from apscheduler.schedulers.background import BackgroundScheduler
+from app.api import precheckin, bookings, alloggiati, dashboard, identity, audit
 from app.database import Base, engine, SessionLocal, get_db
 from app.models import Property, Booking, Guest, DocumentPhoto, IdentityVerification, Receipt, AuditLog
 from app.models.property import Property as PropertyModel
@@ -16,7 +17,7 @@ from app.services.pdf_generator import generate_contract, generate_receipt
 from app.services.storage import upload_bytes, download_bytes
 from app.services.alloggiati_exporter import generate_file
 from app.services.auth import require_role
-from apscheduler.schedulers.background import BackgroundScheduler
+from app.services.audit import record_audit
 from app.jobs.reminders import check_and_send_reminders
 
 app = FastAPI(title="Affitti Brevi API", version="0.1.0")
@@ -26,6 +27,7 @@ app.include_router(precheckin.router)
 app.include_router(alloggiati.router)
 app.include_router(dashboard.router)
 app.include_router(identity.router)
+app.include_router(audit.router)
 
 Base.metadata.create_all(bind=engine)
 
@@ -95,6 +97,18 @@ def create_contract(
             return {"error": "Nessun ospite"}
         pdf_bytes = generate_contract(booking, guest, booking.property)
         url = upload_bytes(pdf_bytes, f"contracts/{booking_id}.pdf", "application/pdf")
+
+        record_audit(
+            db,
+            user_id=user.get("sub"),
+            role=user.get("app_metadata", {}).get("role"),
+            action="contract_generated",
+            booking_id=booking.id,
+            result="ok",
+            details={"size": len(pdf_bytes)},
+        )
+        db.commit()
+
         return {"ok": True, "url": url, "size": len(pdf_bytes)}
     except Exception as e:
         return {"error": str(e)}
@@ -137,6 +151,18 @@ def create_receipt(
             return {"error": "Nessun ospite"}
         pdf_bytes = generate_receipt(booking, guest, booking.property)
         url = upload_bytes(pdf_bytes, f"receipts/{booking_id}.pdf", "application/pdf")
+
+        record_audit(
+            db,
+            user_id=user.get("sub"),
+            role=user.get("app_metadata", {}).get("role"),
+            action="receipt_generated",
+            booking_id=booking.id,
+            result="ok",
+            details={"size": len(pdf_bytes)},
+        )
+        db.commit()
+
         return {"ok": True, "url": url, "size": len(pdf_bytes)}
     except Exception as e:
         return {"error": str(e)}
@@ -169,11 +195,10 @@ def health():
     return {"status": "ok"}
 
 
-# Avvia lo scheduler dei promemoria
+# Scheduler promemoria
 scheduler = BackgroundScheduler()
 scheduler.add_job(check_and_send_reminders, "interval", hours=1, id="reminders")
 scheduler.start()
-
 
 app.add_middleware(
     CORSMiddleware,
