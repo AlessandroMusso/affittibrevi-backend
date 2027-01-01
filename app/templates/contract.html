@@ -4,42 +4,70 @@
 <meta charset="utf-8">
 <style>
   @page { size: A4; margin: 2cm; }
-  body { font-family: Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; }
-  h1 { text-align: center; font-size: 16pt; margin-bottom: 20px; }
-  .section { margin-bottom: 15px; }
+  body { font-family: Helvetica, sans-serif; font-size: 10pt; line-height: 1.4; }
+  h1 { text-align: center; font-size: 15pt; margin-bottom: 4px; }
+  h2 { font-size: 11pt; margin-top: 14px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+  .section { margin-bottom: 8px; }
   .label { font-weight: bold; }
-  .signature { margin-top: 40px; display: flex; justify-content: space-between; }
-  .signature div { width: 45%; border-top: 1px solid #000; padding-top: 5px; text-align: center; }
+  .firma { margin-top: 30px; display: flex; justify-content: space-between; }
+  .firma div { width: 45%; border-top: 1px solid #000; padding-top: 5px; text-align: center; }
+  .small { font-size: 9pt; color: #555; }
 </style>
 </head>
 <body>
-<h1>CONTRATTO DI LOCAZIONE BREVE</h1>
+<h1>CONTRATTO DI LOCAZIONE BREVE AD USO TURISTICO</h1>
+<p class="small" style="text-align:center;">(Ai sensi dell'art. 1, comma 2, lett. c), L. 431/1998 e art. 4 D.L. 50/2017)</p>
 
+<h2>Parti</h2>
 <div class="section">
-  <p><span class="label">Locatore:</span> {{ property_owner_name }}</p>
+  <p><span class="label">Locatore:</span> {{ property_owner_name }}, nato/a a {{ property_owner_birth_place }} il {{ property_owner_birth_date }}, residente a {{ property_owner_residence }}, Codice Fiscale {{ property_owner_cf }}</p>
+  <p><span class="label">Conduttore:</span> {{ guest_full_name }}, nato/a a {{ guest_place_of_birth }} il {{ guest_date_of_birth }}, documento d'identità {{ guest_document_type }} n. {{ guest_document_number }} rilasciato da {{ guest_document_issue_place }}</p>
 </div>
 
+<h2>1. Oggetto della locazione</h2>
 <div class="section">
-  <p><span class="label">Conduttore:</span> {{ guest_full_name }}<br>
-  <span class="label">Documento:</span> {{ guest_document_type }} {{ guest_document_number }}</p>
+  <p>Il Locatore concede in locazione breve per esclusiva finalità turistica al Conduttore, che accetta, l'unità immobiliare sita in {{ property_address }}, censita al Catasto Fabbricati al Foglio {{ property_cadastral_foglio }}, Particella {{ property_cadastral_particella }}, Subalterno {{ property_cadastral_subalterno }} (CIN: {{ property_cin }}). L'immobile viene concesso arredato, completo di biancheria da letto e da bagno, e dotato di tutti gli impianti a norma nonché dei dispositivi di sicurezza previsti dalla legge (estintore portatile e rilevatori di gas combustibili e monossido di carbonio).</p>
 </div>
 
+<h2>2. Durata del contratto</h2>
 <div class="section">
-  <p><span class="label">Immobile:</span> {{ property_address }}<br>
-  <span class="label">CIN:</span> {{ property_cin }}</p>
+  <p>La locazione ha durata determinata di {{ nights }} notti, con decorrenza dalle ore {{ check_in_time }} del giorno {{ check_in_date }} e cessazione improrogabile alle ore {{ check_out_time }} del giorno {{ check_out_date }}. Alla scadenza il contratto cesserà automaticamente senza necessità di disdetta e senza possibilità di tacito rinnovo.</p>
 </div>
 
+<h2>3. Corrispettivo, spese e modalità di pagamento</h2>
 <div class="section">
-  <p><span class="label">Durata:</span> dal {{ check_in_date }} al {{ check_out_date }} ({{ nights }} notti)</p>
-  <p><span class="label">Corrispettivo:</span> € {{ total_amount }}</p>
+  <p>Il corrispettivo complessivo per l'intera durata del soggiorno è pattuito in € {{ total_amount }}, comprensivo del rimborso forfettario per i consumi delle utenze e delle spese di pulizia finale.</p>
 </div>
 
+<h2>4. Imposta di soggiorno</h2>
 <div class="section">
-  <p><span class="label">Obblighi di legge:</span> Il locatore si impegna a trasmettere i dati dell'ospite alla Questura competente tramite il portale Alloggiati Web entro 24 ore dall'arrivo, ai sensi dell'art. 109 TULPS.</p>
+  <p>Il Conduttore versa contestualmente al check-in l'importo di € {{ tourist_tax_amount }} a titolo di imposta di soggiorno comunale, che il Locatore provvederà a riversare al Comune competente.</p>
 </div>
 
-<div class="signature">
-  <div>Il Locatore</div>
+<h2>5. Deposito cauzionale</h2>
+<div class="section">
+  <p>A garanzia dell'integrità dell'immobile e degli arredi, il Conduttore versa al check-in la somma di € {{ deposit_amount }} a titolo di deposito cauzionale infruttifero. Tale somma verrà restituita al termine del soggiorno, previa verifica dello stato dell'immobile e restituzione delle chiavi, salvo il risarcimento di eventuali danni.</p>
+</div>
+
+<h2>6. Obblighi del Conduttore e divieti</h2>
+<div class="section">
+  <p>L'immobile viene consegnato in buono stato di manutenzione e pulizia. Il Conduttore si impegna a:</p>
+  <ul>
+    <li>Occupare l'immobile esclusivamente per sé e per un massimo di {{ max_guests }} persone totali, i cui documenti d'identità vengono consegnati all'arrivo per la comunicazione obbligatoria all'Autorità di Pubblica Sicurezza;</li>
+    <li>Non sublocare né concedere in comodato, anche parziale, l'immobile a terzi;</li>
+    <li>Rispettare il regolamento di condominio e le norme di buon vicinato, evitando rumori molesti soprattutto nelle fasce orarie di riposo.</li>
+  </ul>
+</div>
+
+<h2>7. Regime fiscale (Cedolare secca)</h2>
+<div class="section">
+  <p>Il Locatore dichiara di voler optare per il regime fiscale della cedolare secca ai sensi dell'art. 3 del D.Lgs. 23/2011 e dell'art. 4 del D.L. 50/2017. Il presente contratto, avendo durata inferiore a 30 giorni complessivi nell'anno solare, non è soggetto a obbligo di registrazione né ad imposta di registro o di bollo.</p>
+</div>
+
+<p>Luogo e data: {{ property_city }}, {{ contract_date }}</p>
+
+<div class="firma">
+  <div>Il Locatore (o suo delegato al check-in)</div>
   <div>Il Conduttore</div>
 </div>
 </body>
